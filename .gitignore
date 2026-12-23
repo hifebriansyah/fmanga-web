@@ -1,0 +1,5 @@
+.DS_Store
+/target/
+# On mf-asus the library and downloaded chapters are inside the checkout.
+/data/
+/downloads/

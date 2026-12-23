@@ -1,0 +1,14 @@
+[Unit]
+Description=FManga Independent Rust Server
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/mf/fmanga
+Environment=FMANGA_PORT=3001
+ExecStart=/home/mf/.local/bin/fmanga
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

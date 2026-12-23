@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#100f12" />
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <title>fmanga</title>
+  <style>
+    :root {
+      --bg: #100f12;
+      --surface: #18171c;
+      --surface-2: #222028;
+      --border: #2c2935;
+      --text: #f3f2f7;
+      --muted: #9893a5;
+      --accent: #7c3aed;
+      --accent-hover: #8b5cf6;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(16, 15, 18, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: none;
+    }
+    .nav {
+      max-width: 1180px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+    .brand img { width: 36px; height: 36px; border-radius: 9px; display: block; }
+    .tabs {
+      display: flex; width: 100%; gap: 4px; padding: 4px; margin-bottom: 18px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+    }
+    .tab {
+      flex: 1; text-align: center; padding: 8px 12px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; color: var(--muted);
+      background: transparent; border: none; cursor: pointer; transition: background .15s, color .15s;
+    }
+    .tab.active { color: #fff; background: var(--accent); }
+    .tab:hover:not(.active) { color: var(--text); }
+    .search-box {
+      display: flex; align-items: center; width: 100%; margin-bottom: 20px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 4px;
+    }
+    .search-box:focus-within { border-color: var(--accent); }
+    .search-box input {
+      flex: 1; background: transparent; border: none; color: var(--text);
+      padding: 8px 16px; font-size: 14px; outline: none;
+    }
+    .search-box .btn { border-radius: 999px; height: 36px; min-width: 44px; }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .nav-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
+    .nav-btn { padding: 7px 12px; border-radius: 999px; color: var(--muted); border: none; background: transparent; display: inline-flex; align-items: center; justify-content: center; transition: background .15s, color .15s; }
+    .nav-btn:hover { color: var(--text); }
+    .nav-btn.active { color: #fff; background: var(--accent); }
+    .btn {
+      background: var(--accent); color: #fff; border: none; padding: 8px 14px;
+      border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--accent); }
+    .disk-ring { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); position: relative; margin-left: 6px; cursor: default; }
+    .disk-svg { width: 32px; height: 32px; transform: rotate(-90deg); }
+    .disk-bg { fill: none; stroke: var(--surface-2); stroke-width: 3; }
+    .disk-fg { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset .3s; }
+    .disk-pct { position: absolute; left: 0; top: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: var(--text); }
+    .disk-tip { display: none; position: absolute; right: 0; top: 38px; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 600; white-space: nowrap; z-index: 50; box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+    .disk-ring:hover .disk-tip { display: block; }
+    main { max-width: 1180px; margin: 0 auto; padding: 20px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 16px;
+    }
+    .card {
+      position: relative; border-radius: 12px; overflow: hidden; background: var(--surface);
+      border: 1px solid var(--border); transition: transform .15s, border-color .15s;
+      display: block; aspect-ratio: 2 / 3;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .card img { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--surface-2); }
+    .card-grad {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10,9,13,0.94) 0%, rgba(10,9,13,0.35) 45%, transparent 75%);
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 10px;
+    }
+    .card-title {
+      font-size: 13px; font-weight: 700; line-height: 1.25;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-meta { font-size: 11px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge {
+      position: absolute; top: 8px; right: 8px; background: rgba(16,15,18,0.85);
+      border: 1px solid var(--accent); color: #fff; font-size: 10px; font-weight: 700;
+      padding: 2px 7px; border-radius: 99px;
+    }
+    .hero {
+      display: flex; gap: 20px; background: var(--surface); border: 1px solid var(--accent);
+      border-radius: 14px; padding: 18px; margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .hero img { width: 140px; height: 210px; object-fit: cover; border-radius: 10px; background: var(--surface-2); flex-shrink: 0; }
+    .hero-info { flex: 1; min-width: 240px; }
+    .hero-title { font-size: 22px; font-weight: 800; margin: 0 0 6px; }
+    .hero-sub { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+    .hero-desc { font-size: 13px; line-height: 1.5; color: #d4d0e0; margin-bottom: 14px; max-height: 120px; overflow-y: auto; }
+    .chap-list { display: flex; flex-direction: column; gap: 8px; }
+    .chap-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .chap-row:hover { border-color: var(--accent); }
+    .chap-link { flex: 1; min-width: 0; }
+    .chap-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chap-dl { font-size: 11px; color: var(--green); font-weight: 700; }
+    .reader-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .reader-pages { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+    .reader-pages img { width: 100%; height: auto; display: block; background: var(--surface); }
+    .loader { text-align: center; padding: 48px 16px; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="/" class="brand" title="fmanga" aria-label="fmanga" onclick="nav(event, '/')">
+        <img src="/logo.png" alt="FM" />
+      </a>
+      <div class="nav-right">
+        <div class="nav-pill">
+          <a id="nav-home" class="nav-btn" href="/" title="Home" aria-label="Home" onclick="nav(event, '/')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></a>
+          <a id="nav-downloads" class="nav-btn" href="/downloads" title="Downloads & Settings" aria-label="Downloads & Settings" onclick="nav(event, '/downloads')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg></a>
+          <a id="nav-search" class="nav-btn" href="/search" title="Search" aria-label="Search" onclick="nav(event, '/search')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></a>
+        </div>
+        <div class="disk-ring" id="disk-ring">
+          <svg class="disk-svg" viewBox="0 0 36 36">
+            <circle class="disk-bg" cx="18" cy="18" r="14"></circle>
+            <circle class="disk-fg" id="disk-fg" cx="18" cy="18" r="14" stroke-dasharray="87.96" stroke-dashoffset="87.96"></circle>
+          </svg>
+          <span class="disk-pct" id="disk-pct">--%</span>
+          <span class="disk-tip" id="disk-tip">-- / -- GB</span>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main id="app"><div class="loader">Loading...</div></main>
+
+  <script>
+    const app = document.getElementById('app');
+    let activeTab = new URLSearchParams(location.search).get('tab') || 'list';
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function coverSrc(m) {
+      if (m.id) return `/api/v1/manga/${m.id}/cover`;
+      if (m.cover && m.sourceId) return `/api/v1/sources/${m.sourceId}/image?url=${encodeURIComponent(m.cover)}`;
+      return m.cover || '';
+    }
+
+    function nav(e, path) {
+      if (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1)) return;
+      if (e) e.preventDefault();
+      history.pushState({}, '', path);
+      route();
+    }
+
+    function switchTab(e, tab) {
+      if (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1)) return;
+      if (e) e.preventDefault();
+      activeTab = tab;
+      history.pushState({}, '', '/?tab=' + tab);
+      route();
+    }
+
+    function setActiveTabUI(tab) {
+      document.querySelectorAll('.tab').forEach(el => {
+        el.classList.toggle('active', el.dataset.tab === tab);
+      });
+    }
+
+    function tabsHtml(tab) {
+      return `
+        <div class="tabs">
+          <a href="/?tab=list" class="tab ${tab === 'list' ? 'active' : ''}" onclick="switchTab(event, 'list')">List</a>
+          <a href="/?tab=today" class="tab ${tab === 'today' ? 'active' : ''}" onclick="switchTab(event, 'today')">Today</a>
+          <a href="/?tab=week" class="tab ${tab === 'week' ? 'active' : ''}" onclick="switchTab(event, 'week')">Week</a>
+        </div>
+      `;
+    }
+
+    function renderCards(items, prefixHtml) {
+      const pre = prefixHtml || '';
+      if (!items || !items.length) {
+        app.innerHTML = pre + '<div class="loader">No manga found.</div>';
+        return;
+      }
+      app.innerHTML = pre + '<div class="grid">' + items.map(m => `
+        <a class="card" href="/manga/${m.id}" onclick="nav(event, '/manga/${m.id}')">
+          <img src="${esc(coverSrc(m))}" loading="lazy" alt="" />
+          ${m.chapterCount ? `<div class="badge">${m.chapterCount} ch</div>` : ''}
+          <div class="card-grad">
+            <div class="card-title">${esc(m.title)}</div>
+            <div class="card-meta">${esc((m.authors && m.authors.length ? m.authors.join(', ') : '') || (m.status && m.status !== 'Unknown' ? m.status : ''))}</div>
+          </div>
+        </a>
+      `).join('') + '</div>';
+    }
+
+    async function loadList() {
+      setActiveTabUI('list');
+      app.innerHTML = tabsHtml('list') + '<div class="loader">Loading list...</div>';
+      const r = await fetch('/api/v1/library').then(x => x.json());
+      renderCards(r.entries || [], tabsHtml('list'));
+    }
+
+    async function loadHot(tab) {
+      setActiveTabUI(tab);
+      app.innerHTML = tabsHtml(tab) + '<div class="loader">Loading Weeb Central...</div>';
+      const r = await fetch('/api/v1/sources/7/listings/hot?page=1').then(x => x.json());
+      renderCards(r.entries || [], tabsHtml(tab));
+    }
+
+    function searchBarHtml(val) {
+      return `
+        <form class="search-box" onsubmit="doSearch(event)">
+          <input id="q" type="search" value="${esc(val || '')}" placeholder="Search Weeb Central, Asura, TCB..." autofocus />
+          <button class="btn" type="submit" title="Search" aria-label="Search" style="display:inline-flex;align-items:center;justify-content:center;padding:0 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+        </form>
+      `;
+    }
+
+    function loadSearchPage() {
+      const sb = document.getElementById('nav-search');
+      if (sb) sb.classList.add('active');
+      const q = new URLSearchParams(location.search).get('q') || '';
+      app.innerHTML = searchBarHtml(q) + '<div id="search-results"></div>';
+      requestAnimationFrame(() => { const el = document.getElementById('q'); if (el) el.focus(); });
+      setTimeout(() => { const el = document.getElementById('q'); if (el) el.focus(); }, 20);
+      if (q) runSearch(q);
+    }
+
+    async function doSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById('q').value.trim();
+      if (!q) return;
+      history.replaceState({}, '', '/search?q=' + encodeURIComponent(q));
+      runSearch(q);
+    }
+
+    async function runSearch(q) {
+      const resEl = document.getElementById('search-results') || app;
+      resEl.innerHTML = '<div class="loader">Searching across SFW sources...</div>';
+      const srcs = [7, 2, 3, 6, 5];
+      const results = await Promise.all(srcs.map(sid =>
+        fetch(`/api/v1/sources/${sid}/search`, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ query: q, page: 1 })
+        }).then(r => r.json()).then(d => d.entries || []).catch(() => [])
+      ));
+      const merged = [];
+      const seen = new Set();
+      for (const arr of results) {
+        for (const m of arr) {
+          if (!seen.has(m.id)) {
+            seen.add(m.id);
+            merged.push(m);
+          }
+        }
+      }
+      if (!merged.length) {
+        resEl.innerHTML = '<div class="loader">No manga found.</div>';
+      } else {
+        resEl.innerHTML = '<div class="grid">' + merged.map(m => `
+          <a class="card" href="/manga/${m.id}" onclick="nav(event, '/manga/${m.id}')">
+            <img src="${esc(coverSrc(m))}" loading="lazy" alt="" />
+            ${m.chapterCount ? `<div class="badge">${m.chapterCount} ch</div>` : ''}
+            <div class="card-grad">
+              <div class="card-title">${esc(m.title)}</div>
+              <div class="card-meta">${esc((m.authors && m.authors.length ? m.authors.join(', ') : '') || (m.status && m.status !== 'Unknown' ? m.status : ''))}</div>
+            </div>
+          </a>
+        `).join('') + '</div>';
+      }
+    }
+
+    async function loadManga(id) {
+      setActiveTabUI('');
+      app.innerHTML = '<div class="loader">Loading manga...</div>';
+      const [m, chs] = await Promise.all([
+        fetch(`/api/v1/manga/${id}`).then(x => x.json()),
+        fetch(`/api/v1/manga/${id}/chapters`).then(x => x.json())
+      ]);
+      const authors = (m.authors && m.authors.length) ? m.authors.join(', ') : 'Unknown';
+      app.innerHTML = `
+        <div class="hero">
+          <img src="${esc(coverSrc(m))}" alt="" />
+          <div class="hero-info">
+            <h1 class="hero-title">${esc(m.title)}</h1>
+            <div class="hero-sub">${esc(authors)} • ${esc(m.status || 'Unknown')} • ${chs.length} chapters</div>
+            <div class="hero-desc">${esc(m.description || 'No description.')}</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button id="libBtn" class="btn ${m.inLibrary ? 'btn-ghost' : ''}" onclick="toggleLib(${m.id}, ${!!m.inLibrary})">
+                ${m.inLibrary ? 'In List (Remove)' : '+ Add to List'}
+              </button>
+              <button class="btn btn-ghost" onclick="refreshChaps(${m.id})">Refresh Chapters</button>
+            </div>
+          </div>
+        </div>
+        <div class="chap-list">
+          ${chs.map(c => `
+            <div class="chap-row">
+              <a class="chap-link" href="/read/${c.id}?manga=${m.id}" onclick="nav(event, '/read/${c.id}?manga=${m.id}')">
+                <div class="chap-name">${esc(c.title || ('Chapter ' + c.chapter_number))}</div>
+                ${c.isDownloaded ? '<div class="chap-dl">Downloaded</div>' : ''}
+              </a>
+              ${c.isDownloaded ? '' : `<button class="btn btn-ghost" style="padding:5px 9px;font-size:11px" onclick="dlChap(${c.id}, this)">DL</button>`}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    async function toggleLib(id, currentlyIn) {
+      if (currentlyIn) {
+        await fetch(`/api/v1/library/${id}`, { method: 'DELETE' });
+      } else {
+        await fetch('/api/v1/library', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ mangaId: id })
+        });
+      }
+      loadManga(id);
+    }
+
+    async function refreshChaps(id) {
+      app.innerHTML = '<div class="loader">Refreshing chapters...</div>';
+      await fetch(`/api/v1/manga/${id}/chapters?refresh=true`);
+      loadManga(id);
+    }
+
+    async function dlChap(cid, btn) {
+      btn.disabled = true;
+      btn.textContent = 'Queued';
+      await fetch('/api/v1/downloads', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ chapterIds: [cid] })
+      });
+      await fetch('/api/v1/downloads/start', { method: 'POST', body: '{}' });
+    }
+
+    async function loadReader(chapId) {
+      setActiveTabUI('');
+      const mangaId = new URLSearchParams(location.search).get('manga');
+      app.innerHTML = '<div class="loader">Loading pages...</div>';
+      const pages = await fetch(`/api/v1/chapter/${chapId}/pages`).then(x => x.json());
+      let prevId = null, nextId = null;
+      if (mangaId) {
+        const chs = await fetch(`/api/v1/manga/${mangaId}/chapters`).then(x => x.json());
+        const idx = chs.findIndex(c => String(c.id) === String(chapId));
+        if (idx >= 0) {
+          if (idx + 1 < chs.length) prevId = chs[idx + 1].id;
+          if (idx - 1 >= 0) nextId = chs[idx - 1].id;
+        }
+      }
+      const navBtns = `
+        <div class="reader-bar">
+          ${mangaId ? `<a class="btn btn-ghost" href="/manga/${mangaId}" onclick="nav(event, '/manga/${mangaId}')">← Back to Manga</a>` : `<a class="btn btn-ghost" href="/" onclick="nav(event, '/')">← Home</a>`}
+          <div style="display:flex;gap:8px">
+            ${prevId ? `<a class="btn btn-ghost" href="/read/${prevId}?manga=${mangaId}" onclick="nav(event, '/read/${prevId}?manga=${mangaId}')">← Prev</a>` : ''}
+            ${nextId ? `<a class="btn" href="/read/${nextId}?manga=${mangaId}" onclick="nav(event, '/read/${nextId}?manga=${mangaId}')">Next →</a>` : ''}
+          </div>
+        </div>
+      `;
+      app.innerHTML = navBtns + '<div class="reader-pages">' + pages.map(p =>
+        `<img src="/api/v1/chapter/${chapId}/page/${p.index}" loading="lazy" alt="Page ${p.index + 1}" />`
+      ).join('') + '</div>' + (pages.length ? `<div style="margin-top:18px">${navBtns}</div>` : '');
+      window.scrollTo(0, 0);
+    }
+
+    async function loadDownloadsPage() {
+      app.innerHTML = '<div class="loader">Loading downloads...</div>';
+      const d = await fetch('/api/v1/downloads').then(x => x.json());
+      const q = d.queued || [];
+      const dl = d.downloaded || [];
+      app.innerHTML = `
+        <h2 style="font-size:16px;margin:0 0 12px">Queued Downloads (${q.length})</h2>
+        <div class="chap-list" style="margin-bottom:22px">
+          ${q.length ? q.map(x => `<a class="chap-row" href="/manga/${x.mangaId}" onclick="nav(event, '/manga/${x.mangaId}')"><div class="chap-name">${esc(x.mangaTitle)} — Ch ${x.chapterNumber}</div><span style="font-size:11px;color:var(--amber)">Queued</span></a>`).join('') : '<div style="color:var(--muted);font-size:13px">No queued chapters.</div>'}
+        </div>
+        <h2 style="font-size:16px;margin:0 0 12px">Downloaded Chapters (${dl.length})</h2>
+        <div class="chap-list">
+          ${dl.length ? dl.map(x => `<a class="chap-row" href="/read/${x.chapterId}?manga=${x.mangaId}" onclick="nav(event, '/read/${x.chapterId}?manga=${x.mangaId}')"><div class="chap-name">${esc(x.mangaTitle)} — Ch ${x.chapterNumber}</div><span class="chap-dl">${x.pageCount || 0} pages</span></a>`).join('') : '<div style="color:var(--muted);font-size:13px">No downloaded chapters yet.</div>'}
+        </div>
+      `;
+    }
+
+    function route() {
+      const p = location.pathname;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (p === '/search') {
+        const el = document.getElementById('nav-search'); if (el) el.classList.add('active');
+        loadSearchPage();
+      } else if (p === '/downloads') {
+        const el = document.getElementById('nav-downloads'); if (el) el.classList.add('active');
+        loadDownloadsPage();
+      } else if (p.startsWith('/manga/')) {
+        loadManga(p.split('/')[2]);
+      } else if (p.startsWith('/read/')) {
+        loadReader(p.split('/')[2]);
+      } else {
+        const el = document.getElementById('nav-home'); if (el) el.classList.add('active');
+        const t = new URLSearchParams(location.search).get('tab') || activeTab || 'list';
+        activeTab = t;
+        if (t === 'today' || t === 'week') loadHot(t);
+        else loadList();
+      }
+    }
+
+    async function loadDisk() {
+      try {
+        const d = await fetch('/api/disk').then(r => r.json());
+        const pct = d.freePercent || 0;
+        const fg = document.getElementById('disk-fg');
+        const c = 87.96;
+        fg.style.strokeDashoffset = c - (c * pct / 100);
+        fg.style.stroke = pct < 10 ? 'var(--red)' : pct < 30 ? 'var(--amber)' : 'var(--accent)';
+        document.getElementById('disk-pct').textContent = pct + '%';
+        const fgB = (d.freeBytes || 0) / (1024 ** 3);
+        const totB = (d.totalBytes || 0) / (1024 ** 3);
+        document.getElementById('disk-tip').textContent = `Free: ${fgB.toFixed(1)} / ${totB.toFixed(1)} GB (${pct}%)`;
+      } catch (e) {}
+    }
+    loadDisk();
+    setInterval(loadDisk, 60000);
+
+    window.addEventListener('popstate', route);
+    route();
+  </script>
+</body>
+</html>
