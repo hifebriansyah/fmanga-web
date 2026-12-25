@@ -6,6 +6,8 @@ After=network-online.target
 Type=simple
 WorkingDirectory=/home/mf/fmanga
 Environment=FMANGA_PORT=3001
+# One block of memory for all threads: with more, each keeps what it used for the chapter checks.
+Environment=MALLOC_ARENA_MAX=1
 ExecStart=/home/mf/.local/bin/fmanga
 Restart=always
 RestartSec=3
