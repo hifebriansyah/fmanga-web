@@ -3,6 +3,11 @@
 A small Rust web app for the home network: browse manga, download chapters and
 read them in the browser. Open [fmanga](http://mf-asus.local:3001/).
 
+It has a native Android app, `../fmanga-android`
+([repo](https://github.com/hifebriansyah/fmanga-android)), and a native iOS app, `../fmanga-ios`
+([repo](https://github.com/hifebriansyah/fmanga-ios)). A change here usually needs the
+same change in both (see `AGENTS.md`).
+
 There is no login, and it listens on every network interface. Keep it on a
 trusted network.
 
