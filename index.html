@@ -43,7 +43,7 @@
     .brand img { width: 36px; height: 36px; border-radius: 9px; display: block; }
     .tabs {
       display: flex; width: 100%; gap: 4px; padding: 4px; margin-bottom: 18px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+      height: 40px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
     }
     .tab {
       flex: 1; text-align: center; padding: 8px 12px; border-radius: 999px;
@@ -75,11 +75,7 @@
     .btn:hover { background: var(--accent-hover); }
     .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .btn-ghost:hover { border-color: var(--accent); }
-    .disk-ring { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); position: relative; margin-left: 6px; cursor: default; }
-    .disk-svg { width: 32px; height: 32px; transform: rotate(-90deg); }
-    .disk-bg { fill: none; stroke: var(--surface-2); stroke-width: 3; }
-    .disk-fg { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset .3s; }
-    .disk-pct { position: absolute; left: 0; top: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: var(--text); }
+    .disk-ring { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 14px; border-radius: 999px; background: transparent; border: 1.5px solid var(--accent); color: var(--text); font-size: 11px; font-weight: 700; position: relative; cursor: default; }
     .disk-tip { display: none; position: absolute; right: 0; top: 38px; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 600; white-space: nowrap; z-index: 50; box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
     .disk-ring:hover .disk-tip { display: block; }
     main { max-width: 1180px; margin: 0 auto; padding: 20px; }
@@ -148,11 +144,7 @@
           <a id="nav-search" class="nav-btn" href="/search" title="Search" aria-label="Search" onclick="nav(event, '/search')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></a>
         </div>
         <div class="disk-ring" id="disk-ring">
-          <svg class="disk-svg" viewBox="0 0 36 36">
-            <circle class="disk-bg" cx="18" cy="18" r="14"></circle>
-            <circle class="disk-fg" id="disk-fg" cx="18" cy="18" r="14" stroke-dasharray="87.96" stroke-dashoffset="87.96"></circle>
-          </svg>
-          <span class="disk-pct" id="disk-pct">--%</span>
+          <span id="disk-pct">--%</span>
           <span class="disk-tip" id="disk-tip">-- / -- GB</span>
         </div>
       </div>
@@ -440,10 +432,9 @@
       try {
         const d = await fetch('/api/disk').then(r => r.json());
         const pct = d.freePercent || 0;
-        const fg = document.getElementById('disk-fg');
-        const c = 87.96;
-        fg.style.strokeDashoffset = c - (c * pct / 100);
-        fg.style.stroke = pct < 10 ? 'var(--red)' : pct < 30 ? 'var(--amber)' : 'var(--accent)';
+        const ring = document.getElementById('disk-ring');
+        const col = pct < 10 ? 'var(--red)' : pct < 30 ? 'var(--amber)' : 'var(--accent)';
+        ring.style.borderColor = col;
         document.getElementById('disk-pct').textContent = pct + '%';
         const fgB = (d.freeBytes || 0) / (1024 ** 3);
         const totB = (d.totalBytes || 0) / (1024 ** 3);
