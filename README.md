@@ -42,6 +42,11 @@ port comes from `FMANGA_PORT` in the service file.
 The library (`data/`) and chapters (`downloads/`) are inside the checkout but
 ignored by git. Never run `git clean -x` there: it would delete them.
 
+## To do
+
+- **Check the RAM.** It grew to 116 MB in 1.5 days, so on 25 December 2026 the service got `MALLOC_ARENA_MAX=1`. It was about 29 MB after the
+  restart. If it is still near 30-40 MB after a day, this works; if not, look for another cause.
+
 ## Deploy
 
 Push to `main`, then run the script on mf-asus:
